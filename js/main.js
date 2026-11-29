@@ -52,7 +52,34 @@ function initNavbar() {
     }
 }
 
+// Popup (homepage only): shown once per browser session
+function initPopup() {
+    const popup = document.getElementById('popup-container');
+    if (!popup) return;
+
+    let seen = false;
+    try { seen = sessionStorage.getItem('popupSeen') === '1'; } catch (e) {}
+    if (seen) return;
+
+    const close = function() {
+        popup.classList.add('popup-hidden');
+        try { sessionStorage.setItem('popupSeen', '1'); } catch (e) {}
+    };
+
+    document.getElementById('close-btn').addEventListener('click', close);
+    document.getElementById('popup-overlay').addEventListener('click', close);
+    popup.addEventListener('click', function(e) {
+        if (e.target === popup) close();
+    });
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') close();
+    });
+
+    popup.classList.remove('popup-hidden');
+}
+
 document.addEventListener('DOMContentLoaded', function() {
     loadComponent('#navbar-placeholder', 'components/navbar.html');
     loadComponent('#footer-placeholder', 'components/footer.html');
+    initPopup();
 });
